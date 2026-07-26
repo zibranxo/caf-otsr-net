@@ -1,0 +1,10 @@
+
+SWTI-v2 Water Surface Thermal Intelligence App — FIXED NPZ loader
+-----------------------------------------------------------------
+This package includes a robust loader that handles NPZ files which store the 3D stack under keys like 'arr', 'arr_0', 'patch', or many other names.
+
+Run:
+1. pip install -r requirements.txt
+2. streamlit run app.py
+
+If your NPZ contains a 3D stack under 'patch', it will now be detected automatically.
