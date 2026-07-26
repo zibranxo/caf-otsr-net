@@ -53,6 +53,15 @@ The decoder feeds into multiple output heads for comprehensive analysis:
 - **Uncertainty Head** — produces a per-pixel confidence map, enabling reliability-aware downstream analysis.
 - **Emissivity Head (Optional)** — predicts a per-pixel emissivity map, usable to enforce physics-based loss during training.
 
+
+---
+
+## Results
+
+![Final metrics: RMSE and PSNR across test set](final_metrics.png)
+
+*Performance metrics (RMSE, PSNR) for CAF-OTSRNet on the held-out test set.*
+
 ---
 
 ## CWSI — Crop Water Stress Intelligence
