@@ -1,41 +1,57 @@
+# CAF-OTSRNet
+### Cross-Attention Fusion Optical-Guided Thermal Super-Resolution Network
 
-- **CAF-OTSRNet** improves spatial fidelity of thermal imagery  
-- **CWSI** converts improved thermal maps into crop stress metrics  
-- **SWTI** converts improved thermal maps into thermal pollution intelligence  
+CAF-OTSRNet performs **optical-guided thermal super-resolution** using a physics-aware, safety-conscious design, and forms the core model behind two downstream environmental intelligence pipelines — **CWSI** and **SWTI**.
+
+- **CAF-OTSRNet** improves spatial fidelity of thermal imagery
+- **CWSI** converts improved thermal maps into crop stress metrics
+- **SWTI** converts improved thermal maps into thermal pollution intelligence
+
+> The model is designed for **scientific reliability**, not cosmetic super-resolution.
 
 ---
 
-## CAF-OTSRNet (Core Model)
+## Live Demo
 
-**CAF-OTSRNet** performs **optical-guided thermal super-resolution** using a physics-aware, safety-conscious design.
+CAF-OTSRNet's live demo can be tested here: https://huggingface.co/spaces/biconcavelens/civic-minds-demo
 
-### Key Features
+**How to use the demo:**
+1. **Upload** — Click "Upload .npz file" and select a preprocessed data patch.
+2. **Submit** — Press the "Submit" button to run the model.
+3. **Visualize** — The interface displays the low-resolution input, the ground-truth thermal image, and the model's high-resolution output side by side. Performance metrics like RMSE and PSNR are also calculated.
 
-#### Optical–Thermal Alignment (Explicit handling of satellite misregistration)
-- Global affine alignment
-- Learned deformable fine alignment
+---
 
-#### Dual Encoders
-- Thermal encoder for structural preservation
-- Optical encoder for VIS, SWIR, and spectral indices
+## Model Architecture — Enhanced CAF-OTSRNet v2
 
-#### Cross-Attention Fusion
-- Thermal features query optical features
-- Prevents optical dominance and hallucinated detail
+Enhanced CAF-OTSRNet v2 is a sophisticated, multi-branch neural network for thermal super-resolution. It fuses low-resolution thermal imagery with high-resolution optical and texture data to generate physically consistent, artifact-free high-resolution thermal maps.
 
-#### Texture-Guided Safety Mechanism
-- Suppresses unsafe high-frequency hallucinations
-- Enforces physically plausible reconstruction
+The architecture is composed of five main stages:
 
-#### Progressive Laplacian Decoder
-- Multi-scale residual reconstruction
-- Preserves thermal gradients and continuity
+### 1. Enhanced Geometric Alignment
+Corrects misalignment between optical and thermal sensor data (explicit handling of satellite misregistration):
+- **Affine Transformation** — a spatial transformer network learns global rotation, translation, and scaling for coarse alignment.
+- **Deformable Adjustment** — a dense displacement field is learned to correct local, non-rigid distortions, providing sub-pixel precision.
 
-#### Uncertainty Estimation
-- Pixel-wise uncertainty output
-- Enables reliability-aware downstream analysis
+### 2. Three-Branch Modality-Specific Encoding
+Three parallel encoders extract features specific to each modality:
+- **Thermal Encoder** — a multi-scale residual encoder for structural preservation, capturing spatial features from the low-resolution thermal input.
+- **Optical Encoder** — processes 9 optical bands and 3 spectral indices (NDVI, NDWI, NDBI) using band-grouping and channel attention across VIS, SWIR, and spectral bands to build multi-scale optical features.
+- **Texture Encoder** — a lightweight network that processes Sobel texture maps from the Red and NIR bands to generate global texture descriptors.
 
-> The model is designed for **scientific reliability**, not cosmetic super-resolution.
+### 3. Safe Multi-Modal Fusion System
+Intelligently combines the features from the three encoders:
+- **Cross-Attention Fusion** — the deepest thermal features act as queries attending to optical features, transferring relevant detail while preventing optical dominance and hallucinated detail.
+- **Texture Safety Net** — generates per-pixel "safety scores" that suppress unsafe high-frequency hallucinations and optical texture artifacts, enforcing physically plausible reconstruction.
+
+### 4. Progressive Super-Resolution Decoder
+Fused features are progressively upscaled using a **Laplacian Pyramid** approach. The decoder predicts residual details at each level (32×32 → 64×64 → 128×128), added to the upsampled feature maps to enhance sharpness and preserve thermal gradients and continuity. Multi-scale features from the thermal encoder are integrated via skip connections.
+
+### 5. Multi-Head Output System
+The decoder feeds into multiple output heads for comprehensive analysis:
+- **Super-Resolution Head** — generates the final high-resolution thermal image.
+- **Uncertainty Head** — produces a per-pixel confidence map, enabling reliability-aware downstream analysis.
+- **Emissivity Head (Optional)** — predicts a per-pixel emissivity map, usable to enforce physics-based loss during training.
 
 ---
 
@@ -87,9 +103,7 @@ SWTI detects and analyzes **thermal anomalies and plumes** in rivers, lakes, and
 
 ## Why Super-Resolution Matters
 
-Thermal sensors are typically **lower resolution** than optical sensors.  
-CAF-OTSRNet improves:
-
+Thermal sensors are typically **lower resolution** than optical sensors. CAF-OTSRNet improves:
 - Boundary sharpness
 - Gradient reliability
 - Small-scale anomaly detection
@@ -101,12 +115,12 @@ This directly improves the **accuracy and stability** of both **CWSI** and **SWT
 
 ## Tech Stack
 
-- **Deep Learning:** PyTorch  
-- **Applications:** Streamlit, Gradio  
-- **Image Processing:** NumPy, SciPy, scikit-image, OpenCV  
-- **Geospatial:** Rasterio, GeoPandas, Shapely  
-- **Machine Learning:** Scikit-learn, XGBoost  
-- **Visualization:** Matplotlib  
+- **Deep Learning:** PyTorch
+- **Applications:** Streamlit, Gradio
+- **Image Processing:** NumPy, SciPy, scikit-image, OpenCV
+- **Geospatial:** Rasterio, GeoPandas, Shapely
+- **Machine Learning:** Scikit-learn, XGBoost
+- **Visualization:** Matplotlib
 
 ---
 
@@ -114,53 +128,65 @@ This directly improves the **accuracy and stability** of both **CWSI** and **SWT
 
 ```
 ├── caf-otsrnet.ipynb        # Model architecture & experiments
-├── app.py                  # Gradio demo for SR inference
-├── cwsi_final/                   # Crop Water Stress app
-├── swti_final/                   # Surface Water Thermal Intelligence app
-├── model_weights.pth       # Trained model weights
+├── app.py                   # Gradio/Streamlit demo for SR inference
+├── cwsi_final/               # Crop Water Stress app
+├── swti_final/               # Surface Water Thermal Intelligence app
+├── model_weights.pth        # Trained model weights
 ├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## How to Run
+## Setup & Usage
 
-### 1️. Install dependencies
+### Prerequisites
+- Python 3.8+
+- PyTorch
+- Git
+
+### Installation
+
+Clone the repository:
+```bash
+git clone https://github.com/zibranxo/caf-otsr-net.git
+cd CAF-OTSRNet
+```
+
+Install the required Python packages:
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2️. Run CWSI
+### Running the Applications
+
+**Super-Resolution demo (Gradio/Streamlit):**
+```bash
+streamlit run app.py
+```
+
+**CWSI (Crop Water Stress):**
 ```bash
 streamlit run cwsi_app.py
 ```
 
-### 3️. Run SWTI
+**SWTI (Surface Water Thermal Intelligence):**
 ```bash
 streamlit run swti_app.py
-```
-
-### 4️. Run Super-Resolution Demo
-```bash
-python app.py
 ```
 
 ---
 
 ## Key Contributions
 
-- Alignment-aware optical-guided thermal super-resolution  
-- Safety-aware texture fusion  
-- Uncertainty-aware thermal reconstruction  
-- End-to-end environmental intelligence pipeline  
-- Real-world applicability to agriculture and water systems  
+- Alignment-aware, optical-guided thermal super-resolution
+- Safety-aware texture fusion
+- Uncertainty-aware thermal reconstruction
+- End-to-end environmental intelligence pipeline
+- Real-world applicability to agriculture and water systems
 
 ---
 
 ## License
 
-This project is intended for **research and educational use**.  
-Please contact the author for commercial or operational deployment.
-
-
+This project is intended for **research and educational use**. Please contact the author for commercial or operational deployment.
