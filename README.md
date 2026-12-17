@@ -24,7 +24,7 @@ CAF-OTSRNet's live demo can be tested here: https://huggingface.co/spaces/biconc
 
 ## Model Architecture — Enhanced CAF-OTSRNet v2
 
-Enhanced CAF-OTSRNet v2 is a sophisticated, multi-branch neural network for thermal super-resolution. It fuses low-resolution thermal imagery with high-resolution optical and texture data to generate physically consistent, artifact-free high-resolution thermal maps.
+CAF-OTSRNet v2 combines low-resolution thermal imagery with optical and texture features to produce a higher-resolution thermal estimate. The architecture is intended to preserve thermal structure; the repository does not establish that outputs are artifact-free or physically accurate for operational use.
 
 The architecture is composed of five main stages:
 
@@ -60,7 +60,7 @@ The decoder feeds into multiple output heads for comprehensive analysis:
 
 ![Final metrics: RMSE and PSNR across test set](final_metrics.png)
 
-*Performance metrics (RMSE, PSNR) for CAF-OTSRNet on the held-out test set.*
+*Aggregate metrics from the saved experiment figure (PSNR, SSIM, and RMSE). The repository does not document the dataset source, split protocol, or a reproducible evaluation command, so these values should be treated as reported results for that run.*
 
 ---
 
@@ -118,7 +118,7 @@ Thermal sensors are typically **lower resolution** than optical sensors. CAF-OTS
 - Small-scale anomaly detection
 - Temporal consistency
 
-This directly improves the **accuracy and stability** of both **CWSI** and **SWTI** outputs.
+The repository includes CWSI and SWTI analysis apps, but it does not provide a comparative evaluation showing that super-resolution improves their accuracy or stability.
 
 ---
 
@@ -159,7 +159,7 @@ This directly improves the **accuracy and stability** of both **CWSI** and **SWT
 Clone the repository:
 ```bash
 git clone https://github.com/zibranxo/caf-otsr-net.git
-cd CAF-OTSRNet
+cd caf-otsr-net
 ```
 
 Install the required Python packages:
@@ -176,12 +176,12 @@ streamlit run app.py
 
 **CWSI (Crop Water Stress):**
 ```bash
-streamlit run cwsi_app.py
+streamlit run cwsi_final/app.py
 ```
 
 **SWTI (Surface Water Thermal Intelligence):**
 ```bash
-streamlit run swti_app.py
+streamlit run swti_final/app.py
 ```
 
 ---
