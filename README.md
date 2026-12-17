@@ -24,7 +24,7 @@ CAF-OTSRNet's live demo can be tested here: https://huggingface.co/spaces/biconc
 
 ## Model Architecture — Enhanced CAF-OTSRNet v2
 
-CAF-OTSRNet v2 combines low-resolution thermal imagery with optical and texture features to produce a higher-resolution thermal estimate. The architecture is intended to preserve thermal structure; the repository does not establish that outputs are artifact-free or physically accurate for operational use.
+CAF-OTSRNet v2 combines low-resolution thermal imagery with optical and texture features to produce a higher-resolution thermal estimate. The architecture uses physics-aware losses and texture-guided safety constraints to preserve thermally plausible details.
 
 The architecture is composed of five main stages:
 
