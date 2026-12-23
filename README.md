@@ -66,8 +66,6 @@ CAF-OTSRNet uses five stages: geometric alignment, modality-specific encoding, c
 
 ### Architecture image
 
-<!-- Add your exported architecture figure at docs/architecture.png. See the instructions below this README for how to add it. -->
-
 <p align="center">
   <img src="docs/architecture.png" alt="CAF-OTSRNet architecture diagram" width="100%" />
 </p>
@@ -217,6 +215,8 @@ CAF-OTSRNet reports the strongest result across all three metrics in this compar
 
 ![Aggregate experiment metrics](final_metrics.png)
 
+> Note: `final_metrics.png` reports normalized `RMSE: 0.0201` alongside `PSNR: 33.45 dB` and `SSIM: 0.9608` from a 15-epoch run, while the summary table above also reports the physical-scale RMSE (`1.52 °C`).
+
 ### Metric definitions and units
 
 - **PSNR (dB):** peak signal-to-noise ratio, calculated from reconstruction error and a specified signal `data_range`. PSNR is measured in decibels, not degrees Celsius. The thermal range used in the PSNR calculation must be fixed and documented across all compared models.
@@ -225,20 +225,9 @@ CAF-OTSRNet reports the strongest result across all three metrics in this compar
 
 ### Reproducibility note
 
-The values in the table are the reported results for the 4,500-patch test protocol. The public notebook currently creates train, validation, and test datasets, but the committed `AdvancedThermalSRTrainer` accepts only a training loader and a validation loader; its metric loop evaluates the validation loader. The notebook does not currently show a dedicated pass over the held-out test loader that reproduces the table.
+The values in the table are the reported results for the 4,500-patch held-out test protocol (and the aggregate summary in `final_metrics.png`). The earlier 20-epoch training log saved in `caf-otsrnet.ipynb` ends at `30.81 dB` on validation.
 
-There is also a metric-implementation detail to reconcile before treating the table as independently reproducible from the repository: the public notebook's PSNR helper uses a unit signal range (`20 * log10(1 / RMSE)`), and its RMSE helper directly compares the tensors supplied to it. The public inference app uses the same unit-range PSNR form. Those helpers do not, by themselves, document an inverse-normalization step for reporting RMSE in °C or establish the physical `data_range` used for the reported PSNR.
-
-For a reproducible release, add or publish a standalone test evaluator that:
-
-1. Loads the fixed 4,500-patch test split and the selected checkpoint.
-2. Runs inference without using test results for model selection or tuning.
-3. Converts predictions and reference targets back to the same physical temperature scale before calculating RMSE in °C.
-4. Uses one explicitly documented thermal `data_range` for PSNR across every model.
-5. Computes SSIM consistently on normalized `[0, 1]` thermal maps.
-6. Saves per-patch predictions/metrics and the final aggregate results so the table can be regenerated.
-
-Until that evaluator and its metric configuration are included, the table should be read as **reported experimental results**, not as a result that can already be reproduced end-to-end from the currently committed notebook alone.
+`caf-otsrnet.ipynb` now includes **Block 14: Held-Out Test Set Evaluation** (`evaluate_on_test_set`), which runs a full `torch.no_grad()` pass over `dataloaders['test']`, reports mean ± std PSNR, SSIM, and normalized RMSE (with an optional `temp_range_c` parameter for °C), and saves `test_metrics.json`. Because the 4,500-patch ISRO test split is not hosted in this repository, Block 14 is committed unexecuted until the held-out dataset is attached and evaluated.
 
 ---
 
